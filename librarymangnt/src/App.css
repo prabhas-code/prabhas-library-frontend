@@ -1,25 +1,13 @@
-@import "tailwindcss";
-/* slick carousel default styles */
-@import "slick-carousel/slick/slick.css";
-@import "slick-carousel/slick/slick-theme.css";
+/* App-level overrides kept minimal; design tokens live in src/index.css */
 
-select {
-  border: none;
-  outline: none;
-  border-radius: 10px;
-  background-color: #333a5c;
-  color: white;
+.book-cover-shadow {
+  box-shadow:
+    -6px 10px 22px -6px rgba(15, 23, 42, 0.35),
+    0 2px 6px rgba(15, 23, 42, 0.18),
+    inset 2px 0 4px rgba(255, 255, 255, 0.22);
 }
 
-.login-con {
-  background-color: rgba(255, 0, 0, 0.426);
-  padding: 6px 20px;
-  border-radius: 18px;
-  color: white;
-  font-size: 16px;
-  font-weight: 600;
-}
-.login-con:hover {
-  background-color: rgba(255, 0, 0, 0.726);
-  cursor: pointer;
+.hero-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 20px 20px;
 }

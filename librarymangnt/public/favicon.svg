@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="lv-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3730A3" />
+      <stop offset="1" stop-color="#4F46E5" />
+    </linearGradient>
+    <linearGradient id="lv-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FBBF24" />
+      <stop offset="1" stop-color="#D97706" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#lv-grad)" />
+  <path
+    d="M17 21.5C17 19.567 18.567 18 20.5 18H29C30.6569 18 32 19.3431 32 21V45C30.8 43.7 29 43 27 43H20.5C18.567 43 17 41.433 17 39.5V21.5Z"
+    fill="#FFFFFF"
+    fill-opacity="0.95"
+  />
+  <path
+    d="M47 21.5C47 19.567 45.433 18 43.5 18H35C33.3431 18 32 19.3431 32 21V45C33.2 43.7 35 43 37 43H43.5C45.433 43 47 41.433 47 39.5V21.5Z"
+    fill="#FFFFFF"
+    fill-opacity="0.82"
+  />
+  <circle cx="46" cy="18" r="5" fill="url(#lv-gold)" />
+</svg>
+

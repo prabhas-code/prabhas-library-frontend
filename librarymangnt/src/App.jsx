@@ -1,95 +1,46 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
-import Layout from "./pages/Layout";
-
-// Home
-const Home = lazy(() => import("./pages/Home/Home.jsx"));
-
-// Book Pages
-const Borrowed = lazy(() => import("./pages/Books/Borrowed"));
-const Returned = lazy(() => import("./pages/Books/Returned"));
-const Borrow = lazy(() => import("./pages/Books/Borrow"));
-const Return = lazy(() => import("./pages/Books/Return"));
-import BookDetails from "./pages/Books/BookDetails";
-
-// AUTH Pages
-import Register from "./pages/Auth/Register";
-import Login from "./pages/Auth/Login";
-import ForgotPassword from "./pages/Auth/ForgotPassword";
-import ResetPassword from "./pages/Auth/ResetPassword";
-
-//Routes
-import ProtectedRoute from "./routes/ProtectedRoute";
-
-// AUTHOR Pages
-import AuthorDashBoard from "./pages/Author/AuthorDashboard";
-const AddBook = lazy(() => import("./pages/Author/AddBook"));
-import UpdateBook from "./pages/Author/UpdateBook";
-import AuthorLayout from "./pages/Author/AuthorLayout";
-import AuthorBooks from "./pages/Author/AuthorBooks";
-const MySales = lazy(() => import("./pages/Author/MySales"));
-
-// USER Pages
-const DashBoard = lazy(() => import("./pages/User/DashBoard"));
-const MyPurchases = lazy(() => import("./pages/User/MyPurchases"));
-const Profile = lazy(() => import("./pages/User/Profile"));
-
-import ScrollToTop from "./components/ScrollToTop";
-
-//Static Pages
-import About from "./pages/Static/About";
-import ChatBot from "./pages/Chat/ChatBot.jsx";
-import SearchResults from "./components/search/SearchResults.jsx";
-import store from "./redux/store";
-
+import { Provider, useSelector } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
 
-import { Provider } from "react-redux";
-import { useSelector } from "react-redux";
+import store from "./redux/store";
+import Layout from "./pages/Layout";
+import ScrollToTop from "./components/ScrollToTop";
+import ProtectedRoute from "./routes/ProtectedRoute";
 import Loader from "./components/ui/Loader.jsx";
+import ErrorBoundary from "./components/ui/ErrorBoundary.jsx";
 
-// ===================================================================
-// SEPARATE COMPONENT TO HANDLE authReady LOADING
-// ===================================================================
+// Lazy-loaded pages for lean initial bundle
+const Home = lazy(() => import("./pages/Home/Home.jsx"));
+const BookDetails = lazy(() => import("./pages/Books/BookDetails"));
+const Borrowed = lazy(() => import("./pages/Books/Borrowed"));
+const Returned = lazy(() => import("./pages/Books/Returned"));
+const Borrow = lazy(() => import("./pages/Books/Borrow"));
+const Return = lazy(() => import("./pages/Books/Return"));
+const SearchResults = lazy(() => import("./components/search/SearchResults.jsx"));
 
-function AppContent() {
-  return (
-    <>
-      <BrowserRouter>
-        <ScrollToTop />
+const Register = lazy(() => import("./pages/Auth/Register"));
+const Login = lazy(() => import("./pages/Auth/Login"));
+const ForgotPassword = lazy(() => import("./pages/Auth/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/Auth/ResetPassword"));
 
-        <AppRoutes Suspense={<Loader />} />
-      </BrowserRouter>
+const AuthorLayout = lazy(() => import("./pages/Author/AuthorLayout"));
+const AuthorDashBoard = lazy(() => import("./pages/Author/AuthorDashboard"));
+const AddBook = lazy(() => import("./pages/Author/AddBook"));
+const UpdateBook = lazy(() => import("./pages/Author/UpdateBook"));
+const AuthorBooks = lazy(() => import("./pages/Author/AuthorBooks"));
+const MySales = lazy(() => import("./pages/Author/MySales"));
 
-      {/* Toast Notifications */}
-      <ToastContainer
-        position="top-center"
-        autoClose={3000}
-        hideProgressBar={false}
-        newestOnTop={true}
-        closeOnClick
-        draggable
-        pauseOnHover
-        theme="colored"
-        limit={3}
-        toastStyle={{
-          borderRadius: "10px",
-          color: "#fff",
-          fontWeight: "500",
-        }}
-        progressStyle={{
-          background: "linear-gradient(to right, #34d399, #3b82f6)",
-        }}
-      />
-    </>
-  );
-}
+const DashBoard = lazy(() => import("./pages/User/DashBoard"));
+const MyPurchases = lazy(() => import("./pages/User/MyPurchases"));
+const Profile = lazy(() => import("./pages/User/Profile"));
 
-// ===================================================================
-// MAIN ROUTING LOGIC
-// ===================================================================
+const About = lazy(() => import("./pages/Static/About"));
+const Contact = lazy(() => import("./pages/Static/Contact"));
+const NotFound = lazy(() => import("./pages/Static/NotFound"));
+const ChatBot = lazy(() => import("./pages/Chat/ChatBot.jsx"));
 
 function AppRoutes() {
   const user = useSelector((state) => state.auth.user);
@@ -108,27 +59,17 @@ function AppRoutes() {
           <Route path="/author-dashboard" element={<AuthorDashBoard />} />
           <Route path="/createbook" element={<AddBook />} />
           <Route path="/updatebook/:id" element={<UpdateBook />} />
-
-          <Route
-            path="/mybooks"
-            element={
-              <ProtectedRoute>
-                <AuthorBooks />
-              </ProtectedRoute>
-            }
-          />
-
+          <Route path="/mybooks" element={<AuthorBooks />} />
           <Route path="/mysales" element={<MySales />} />
           <Route path="/profile" element={<Profile />} />
         </Route>
 
-        {/* redirect unknown paths */}
         <Route path="*" element={<Navigate to="/author-dashboard" replace />} />
       </Routes>
     );
   }
 
-  // USER ROUTES
+  // READER & PUBLIC ROUTES
   return (
     <Routes>
       <Route path="/register" element={<Register />} />
@@ -139,6 +80,7 @@ function AppRoutes() {
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/searchbooks" element={<SearchResults />} />
 
         <Route
@@ -149,7 +91,6 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/dashboard"
           element={
@@ -158,7 +99,6 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/borrow"
           element={
@@ -167,7 +107,6 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/borrowed"
           element={
@@ -176,7 +115,6 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/return"
           element={
@@ -185,7 +123,6 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/returned"
           element={
@@ -194,7 +131,6 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/profile"
           element={
@@ -211,7 +147,6 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/mypurchases"
           element={
@@ -220,14 +155,46 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );
 }
 
-// ===================================================================
-// ROOT APP COMPONENT
-// ===================================================================
+function AppContent() {
+  return (
+    <>
+      <BrowserRouter>
+        <ScrollToTop />
+        <ErrorBoundary>
+          <Suspense fallback={<Loader />}>
+            <AppRoutes />
+          </Suspense>
+        </ErrorBoundary>
+      </BrowserRouter>
+
+      <ToastContainer
+        position="top-right"
+        autoClose={2800}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        draggable
+        pauseOnHover
+        theme="dark"
+        limit={3}
+        toastStyle={{
+          background: "#14181F",
+          color: "#F8FAFC",
+          border: "1px solid rgba(255,255,255,0.08)",
+        }}
+        progressStyle={{
+          background: "linear-gradient(to right, #6366F1, #FBBF24)",
+        }}
+      />
+    </>
+  );
+}
 
 export default function App() {
   return (

@@ -1,9 +1,17 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const storedUser = localStorage.getItem("user");
+const readStoredUser = () => {
+  try {
+    const storedUser = localStorage.getItem("user");
+    return storedUser ? JSON.parse(storedUser) : null;
+  } catch {
+    localStorage.removeItem("user");
+    return null;
+  }
+};
 
 const initialState = {
-  user: storedUser ? JSON.parse(storedUser) : null,
+  user: readStoredUser(),
 };
 
 const authSlice = createSlice({
@@ -13,12 +21,20 @@ const authSlice = createSlice({
   reducers: {
     setUser: (state, action) => {
       state.user = action.payload;
-      localStorage.setItem("user", JSON.stringify(action.payload));
+      try {
+        localStorage.setItem("user", JSON.stringify(action.payload));
+      } catch {
+        // Ignore storage quota errors
+      }
     },
 
     logoutUser: (state) => {
       state.user = null;
-      localStorage.removeItem("user");
+      try {
+        localStorage.removeItem("user");
+      } catch {
+        // Ignore storage errors
+      }
     },
   },
 });

@@ -8,5 +8,14 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ["react", "react-dom", "react-router-dom"],
+          redux: ["@reduxjs/toolkit", "react-redux"],
+          ui: ["lucide-react", "react-toastify"],
+        },
+      },
+    },
   },
 });

@@ -1,120 +1,135 @@
-import React from "react";
-import { BookOpen, Users, Target, Heart } from "lucide-react";
-import libraryImg from "../../assets/library.jpeg"; // 📸 add any image to /src/assets/
+import { useNavigate } from "react-router-dom";
+import { BookOpen, Users, Target, Heart, ArrowRight, Sparkles } from "lucide-react";
+import libraryImg from "../../assets/library.jpeg";
+
+const PILLARS = [
+  {
+    icon: Target,
+    title: "Vision",
+    desc: "To reimagine digital library access and inspire a lifelong reading culture across every generation.",
+  },
+  {
+    icon: BookOpen,
+    title: "Knowledge",
+    desc: "Curated collections paired with intelligent recommendations that turn discovery into delight.",
+  },
+  {
+    icon: Users,
+    title: "Community",
+    desc: "Connecting passionate readers and independent authors inside one open, welcoming ecosystem.",
+  },
+  {
+    icon: Heart,
+    title: "Craft",
+    desc: "Every screen is designed with calm typography and respect for the joy of reading.",
+  },
+];
 
 const About = () => {
+  const navigate = useNavigate();
+
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-800 mt-20">
-      {/* 🔹 Hero Section */}
-      <section className="relative bg-gradient-to-r from-indigo-600 to-blue-500 text-white py-20 px-6 md:px-16">
-        <div className="max-w-5xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            About <span className="text-yellow-300">LibraVerse</span>
-          </h1>
-          <p className="text-lg opacity-90 max-w-3xl mx-auto">
-            Empowering readers, students, and knowledge seekers with easy access
-            to books, insights, and learning — anytime, anywhere.
-          </p>
-        </div>
-      </section>
-
-      {/* 🔹 Image + Introduction Section */}
-      <section className="max-w-6xl mx-auto py-16 px-6 md:px-12 flex flex-col md:flex-row items-center gap-10">
-        <div className="flex-1">
-          <img
-            src={libraryImg}
-            alt="Library"
-            className="rounded-2xl shadow-lg w-full object-cover"
-          />
-        </div>
-
-        <div className="flex-1">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">
-            A Platform Built for Every Reader 📚
-          </h2>
-          <p className="text-gray-600 leading-relaxed mb-4">
-            LibraVerse was founded with a vision to bridge the gap between
-            readers and resources. Whether you're a student looking for academic
-            books or a curious mind seeking new stories, our platform ensures
-            smooth borrowing, organized management, and real-time access to
-            thousands of books.
-          </p>
-          <p className="text-gray-600 leading-relaxed">
-            We believe that learning should be limitless — and libraries should
-            evolve with technology to empower modern learners.
-          </p>
-        </div>
-      </section>
-
-      {/* 🔹 Our Mission Section */}
-      <section className="bg-indigo-50 py-16 px-6 md:px-12">
-        <div className="max-w-5xl mx-auto text-center">
-          <h2 className="text-3xl font-bold text-indigo-700 mb-8">
-            Our Mission
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition">
-              <Target className="text-indigo-600 w-10 h-10 mb-3 mx-auto" />
-              <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                Vision
-              </h3>
-              <p className="text-gray-600 text-sm">
-                To revolutionize digital library access and inspire a reading
-                culture among people of all ages.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition">
-              <BookOpen className="text-indigo-600 w-10 h-10 mb-3 mx-auto" />
-              <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                Knowledge
-              </h3>
-              <p className="text-gray-600 text-sm">
-                Offering vast collections and personalized recommendations to
-                make learning more engaging and efficient.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition">
-              <Users className="text-indigo-600 w-10 h-10 mb-3 mx-auto" />
-              <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                Community
-              </h3>
-              <p className="text-gray-600 text-sm">
-                Building a network of readers, authors, and institutions that
-                support open access to knowledge.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition">
-              <Heart className="text-indigo-600 w-10 h-10 mb-3 mx-auto" />
-              <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                Passion
-              </h3>
-              <p className="text-gray-600 text-sm">
-                We love books, technology, and education — and that passion
-                drives every feature we create.
-              </p>
-            </div>
+    <div className="min-h-screen animate-fade-up">
+      {/* Hero */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
+        <div className="rounded-[28px] bg-gradient-to-br from-[#14181F] via-[#1E223B] to-[#312E81] text-white px-7 py-16 sm:py-20 text-center relative overflow-hidden shadow-editorial-lg">
+          <div className="absolute inset-0 hero-grain opacity-60 pointer-events-none" />
+          <div className="relative z-10 max-w-3xl mx-auto">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold uppercase tracking-widest mb-5">
+              <Sparkles size={13} /> Our Story
+            </span>
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold leading-tight mb-4">
+              A modern sanctuary for <span className="text-amber-300">every reader</span>
+            </h1>
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto">
+              LibraVerse bridges timeless storytelling with modern technology —
+              making borrowing, buying, and discovering books effortless.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* 🔹 Footer CTA Section */}
-      <section className="bg-indigo-600 text-white py-16 text-center px-6">
-        <h2 className="text-3xl font-bold mb-4">
-          Join the Future of Reading Today 🚀
-        </h2>
-        <p className="max-w-3xl mx-auto mb-6 opacity-90">
-          Become a part of LibraVerse — where stories meet technology and
-          learning never stops.
-        </p>
-        <button
-          onClick={() => (window.location.href = "/register")}
-          className="bg-yellow-400 text-black font-semibold px-8 py-3 rounded-lg hover:bg-yellow-500 transition"
-        >
-          Get Started
-        </button>
+      {/* Story Split */}
+      <section className="max-w-6xl mx-auto py-16 sm:py-20 px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 items-center gap-10 lg:gap-14">
+        <div className="rounded-3xl overflow-hidden shadow-editorial border border-[#E7E2D9]">
+          <img
+            src={libraryImg}
+            alt="LibraVerse library"
+            className="w-full h-80 sm:h-96 object-cover"
+          />
+        </div>
+
+        <div className="space-y-4">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
+            Why We Built LibraVerse
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#14181F] leading-tight">
+            Learning should feel limitless.
+          </h2>
+          <p className="text-[#525B6A] leading-relaxed">
+            Whether you’re a student tracking down essential references or a
+            weekend reader looking for an unforgettable novel, LibraVerse brings
+            instant lending, transparent ownership, and AI-guided discovery into
+            one serene home.
+          </p>
+          <p className="text-[#525B6A] leading-relaxed">
+            And for independent authors, we provide a focused publishing studio
+            to share stories, manage inventory, and track every sale in real
+            time.
+          </p>
+        </div>
+      </section>
+
+      {/* Pillars */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+        <div className="text-center mb-10">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600 mb-2">
+            Our Mission
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#14181F]">
+            Built around four principles
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {PILLARS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="bg-white border border-[#E7E2D9] rounded-2xl p-6 shadow-2xs hover:shadow-editorial transition-all"
+              >
+                <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center mb-4">
+                  <Icon size={21} />
+                </div>
+                <h3 className="font-display text-xl font-semibold text-[#14181F] mb-2">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-[#6B7280] leading-relaxed">{item.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-6">
+        <div className="bg-[#14181F] text-white rounded-[28px] p-10 sm:p-14 text-center shadow-editorial-lg">
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold mb-3">
+            Join the future of reading today
+          </h2>
+          <p className="text-slate-300 max-w-xl mx-auto mb-7 text-sm sm:text-base">
+            Create your free reader or author account in less than a minute.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate("/register")}
+            className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-[#14181F] font-semibold px-7 py-3 rounded-full transition-colors cursor-pointer"
+          >
+            Get Started Free
+            <ArrowRight size={17} />
+          </button>
+        </div>
       </section>
     </div>
   );

@@ -1,48 +1,85 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const Pagination = ({ page, totalPages, onPageChange }) => {
-  const pages = [];
+  if (totalPages <= 1) return null;
 
-  // Create page numbers
-  for (let i = 1; i <= totalPages; i++) {
-    pages.push(i);
+  const visiblePages = [];
+  const first = Math.max(1, Math.min(page - 2, totalPages - 4));
+  const last = Math.min(totalPages, first + 4);
+
+  for (let i = first; i <= last; i++) {
+    visiblePages.push(i);
   }
 
   return (
-    <div className="flex justify-center items-center gap-2 mt-10 flex-wrap">
-      {/* Left Arrow */}
+    <nav
+      aria-label="Pagination"
+      className="flex justify-center items-center gap-1.5 mt-12 flex-wrap"
+    >
       <button
+        type="button"
         onClick={() => onPageChange(page - 1)}
         disabled={page === 1}
-        className="p-2 bg-gray-200 rounded"
+        aria-label="Previous page"
+        className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm font-medium bg-white border border-[#E7E2D9] text-[#14181F] hover:bg-[#F3F0EA] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
       >
-        <ChevronLeft size={18} />
+        <ChevronLeft size={16} />
+        <span className="hidden sm:inline">Prev</span>
       </button>
 
-      {/* Page Numbers */}
-      {pages.map((num) => (
+      {first > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={() => onPageChange(1)}
+            className="w-10 h-10 rounded-full text-sm font-semibold text-[#525B6A] hover:bg-white hover:text-[#14181F] transition-colors cursor-pointer"
+          >
+            1
+          </button>
+          {first > 2 && <span className="px-1 text-[#858E9E]">…</span>}
+        </>
+      )}
+
+      {visiblePages.map((num) => (
         <button
           key={num}
+          type="button"
           onClick={() => onPageChange(num)}
-          className={`px-3 py-2 rounded ${
+          aria-current={page === num ? "page" : undefined}
+          className={`w-10 h-10 rounded-full text-sm font-semibold transition-all cursor-pointer tabular-nums ${
             page === num
-              ? "bg-indigo-600 text-white"
-              : "bg-gray-200 hover:bg-gray-300"
+              ? "bg-[#14181F] text-white shadow-md shadow-slate-900/15"
+              : "bg-white border border-[#E7E2D9] text-[#525B6A] hover:bg-[#F3F0EA] hover:text-[#14181F]"
           }`}
         >
           {num}
         </button>
       ))}
 
-      {/* Right Arrow */}
+      {last < totalPages && (
+        <>
+          {last < totalPages - 1 && <span className="px-1 text-[#858E9E]">…</span>}
+          <button
+            type="button"
+            onClick={() => onPageChange(totalPages)}
+            className="w-10 h-10 rounded-full text-sm font-semibold text-[#525B6A] hover:bg-white hover:text-[#14181F] transition-colors cursor-pointer"
+          >
+            {totalPages}
+          </button>
+        </>
+      )}
+
       <button
+        type="button"
         onClick={() => onPageChange(page + 1)}
         disabled={page === totalPages}
-        className="p-2 bg-gray-200 rounded"
+        aria-label="Next page"
+        className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm font-medium bg-white border border-[#E7E2D9] text-[#14181F] hover:bg-[#F3F0EA] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
       >
-        <ChevronRight size={18} />
+        <span className="hidden sm:inline">Next</span>
+        <ChevronRight size={16} />
       </button>
-    </div>
+    </nav>
   );
 };
 

@@ -1,22 +1,14 @@
-import React from "react";
-
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 const ProtectedRoute = ({ children }) => {
-  const user = useSelector((state) => state.auth.user); // Destructure authReady from the context
+  const user = useSelector((state) => state.auth.user);
+  const location = useLocation();
 
   if (!user) {
-    // Show a loading state until the auth check is complete
-    return <div>Loading...</div>;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (!user) {
-    // If the user is not authenticated after the check, redirect
-    return <Navigate to="/login" replace />;
-  }
-
-  // If the user is authenticated, render the children
   return children;
 };
 

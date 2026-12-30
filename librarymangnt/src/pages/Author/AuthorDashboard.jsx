@@ -1,125 +1,204 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { BookOpen, BarChart3, IndianRupee } from "lucide-react";
+import {
+  BookOpen,
+  BarChart3,
+  IndianRupee,
+  Plus,
+  ArrowRight,
+  Clock,
+} from "lucide-react";
 import api from "../../services/api.js";
+import StatusBadge from "../../components/ui/StatusBadge.jsx";
+import { getStockVariant } from "../../utils/stock.js";
+import EmptyState from "../../components/ui/EmptyState.jsx";
+import { DashboardSkeleton } from "../../components/ui/Skeleton.jsx";
 
 const AuthorDashboard = () => {
   const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
     totalBooks: 0,
     availableBooks: 0,
     borrowedBooks: 0,
     earnings: 0,
   });
-
-  // ✅ Fetch all author stats
-  const fetchData = async () => {
-    try {
-      const res = await api.get("/books");
-      if (res.data) {
-        setBooks(res.data.books || []);
-        setStats({
-          totalBooks: res.data.totalBooks || 0,
-          availableBooks: res.data.availableBooks || 0,
-          borrowedBooks: res.data.borrowedBooks || 0,
-          earnings: res.data.earnings || 0,
-        });
-      }
-    } catch (error) {
-      console.error("❌ Error loading dashboard:", error);
-      toast.error("Failed to load author dashboard data");
-    }
-  };
+  const navigate = useNavigate();
 
   useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const res = await api.get("/books");
+        if (res.data) {
+          setBooks(res.data.books || []);
+          setStats({
+            totalBooks: res.data.totalBooks || 0,
+            availableBooks: res.data.availableBooks || 0,
+            borrowedBooks: res.data.borrowedBooks || 0,
+            earnings: res.data.earnings || 0,
+          });
+        }
+      } catch (error) {
+        console.error("Error loading dashboard:", error);
+        toast.error("Failed to load author dashboard data");
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchData();
   }, []);
 
+  if (loading) return <DashboardSkeleton />;
+
   return (
-    <div className="flex-1 flex flex-col overflow-y-auto bg-gray-50 min-h-screen">
-      <main className="p-6 sm:p-8">
-        {/* 📊 Stats Section */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-          {/* Total Books */}
-          <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6 rounded-xl shadow-md flex items-center gap-4 hover:scale-105 transition-transform duration-300">
-            <BarChart3 size={36} />
-            <div>
-              <p className="text-sm opacity-80">Total Books</p>
-              <h2 className="text-3xl font-bold">{stats.totalBooks}</h2>
-            </div>
-          </div>
-
-          {/* Available Books */}
-          <div className="bg-gradient-to-r from-green-500 to-green-600 text-white p-6 rounded-xl shadow-md flex items-center gap-4 hover:scale-105 transition-transform duration-300">
-            <BookOpen size={36} />
-            <div>
-              <p className="text-sm opacity-80">Available Books</p>
-              <h2 className="text-3xl font-bold">{stats.availableBooks}</h2>
-            </div>
-          </div>
-
-          {/* Borrowed Books */}
-          <div className="bg-gradient-to-r from-yellow-400 to-yellow-500 text-white p-6 rounded-xl shadow-md flex items-center gap-4 hover:scale-105 transition-transform duration-300">
-            <BookOpen size={36} />
-            <div>
-              <p className="text-sm opacity-80">Borrowed Books</p>
-              <h2 className="text-3xl font-bold">{stats.borrowedBooks}</h2>
-            </div>
-          </div>
-
-          {/* Earnings */}
-          <div className="bg-gradient-to-r from-purple-500 to-purple-700 text-white p-6 rounded-xl shadow-md flex items-center gap-4 hover:scale-105 transition-transform duration-300">
-            <IndianRupee size={36} />
-            <div>
-              <p className="text-sm opacity-80">My Earnings</p>
-              <h2 className="text-3xl font-bold">
-                ₹{stats.earnings.toLocaleString()}
-              </h2>
-            </div>
-          </div>
+    <div className="max-w-7xl mx-auto animate-fade-up">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600 mb-1.5">
+            Overview
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#14181F]">
+            Author Dashboard
+          </h1>
+          <p className="text-sm text-[#6B7280] mt-1">
+            Monitor your catalog performance, active borrows, and earnings.
+          </p>
         </div>
 
-        {/* 📘 Recent Books Section */}
-        <h2 className="text-xl font-semibold mb-4 text-gray-800">
-          📚 Your Recent Books
-        </h2>
+        <button
+          type="button"
+          onClick={() => navigate("/createbook")}
+          className="self-start sm:self-auto inline-flex items-center gap-2 bg-gradient-to-r from-indigo-700 to-indigo-600 hover:from-indigo-800 hover:to-indigo-700 text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-md transition-all cursor-pointer"
+        >
+          <Plus size={16} />
+          Add New Book
+        </button>
+      </div>
 
+      {/* KPI Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-10">
+        <div className="bg-white border border-[#E7E2D9] rounded-2xl p-5 shadow-2xs">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#858E9E]">
+              Total Titles
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+              <BarChart3 size={18} />
+            </div>
+          </div>
+          <p className="font-display text-3xl font-bold text-[#14181F] tabular-nums">
+            {stats.totalBooks}
+          </p>
+        </div>
+
+        <div className="bg-white border border-[#E7E2D9] rounded-2xl p-5 shadow-2xs">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#858E9E]">
+              In Stock
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <BookOpen size={18} />
+            </div>
+          </div>
+          <p className="font-display text-3xl font-bold text-[#14181F] tabular-nums">
+            {stats.availableBooks}
+          </p>
+        </div>
+
+        <div className="bg-white border border-[#E7E2D9] rounded-2xl p-5 shadow-2xs">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#858E9E]">
+              Borrowed Out
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+              <Clock size={18} />
+            </div>
+          </div>
+          <p className="font-display text-3xl font-bold text-[#14181F] tabular-nums">
+            {stats.borrowedBooks}
+          </p>
+        </div>
+
+        <div className="bg-gradient-to-br from-[#14181F] to-[#312E81] text-white rounded-2xl p-5 shadow-editorial">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-200">
+              Total Earnings
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-white/15 text-amber-300 flex items-center justify-center">
+              <IndianRupee size={18} />
+            </div>
+          </div>
+          <p className="font-display text-3xl font-bold tabular-nums">
+            ₹{Number(stats.earnings || 0).toLocaleString("en-IN")}
+          </p>
+        </div>
+      </div>
+
+      {/* Recent Catalog */}
+      <div className="flex items-center justify-between mb-5">
+        <h2 className="font-display text-2xl font-semibold text-[#14181F]">
+          Recent Publications
+        </h2>
+        {books.length > 0 && (
+          <button
+            type="button"
+            onClick={() => navigate("/mybooks")}
+            className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 hover:underline cursor-pointer"
+          >
+            Manage all <ArrowRight size={15} />
+          </button>
+        )}
+      </div>
+
+      {books.length === 0 ? (
+        <EmptyState
+          icon={BookOpen}
+          title="Publish your first book"
+          description="Upload a cover, generate a synopsis with AI, and share your work with LibraVerse readers."
+          actionLabel="Add New Book"
+          onAction={() => navigate("/createbook")}
+        />
+      ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {books.length > 0 ? (
-            books.slice(0, 6).map((book) => (
+          {books.slice(0, 6).map((book) => {
+            const stock = getStockVariant(book.availableCopies);
+            return (
               <div
                 key={book._id}
-                className="bg-white rounded-lg shadow hover:shadow-xl transition transform hover:-translate-y-1 p-4"
+                onClick={() => navigate(`/updatebook/${book._id}`)}
+                className="group bg-white border border-[#E7E2D9] rounded-2xl overflow-hidden shadow-2xs hover:shadow-editorial transition-all cursor-pointer"
               >
-                <img
-                  src={
-                    book.thumbnailphoto || "https://via.placeholder.com/200x250"
-                  }
-                  alt={book.name}
-                  className="w-full h-48 object-cover rounded-md"
-                />
-                <h3 className="text-lg font-bold mt-3 text-gray-800 truncate">
-                  {book.name}
-                </h3>
-                <p className="text-gray-600 text-sm">{book.genre}</p>
-                <p
-                  className={`text-xs font-medium mt-1 ${
-                    book.availableCopies > 0 ? "text-green-600" : "text-red-500"
-                  }`}
-                >
-                  {book.availableCopies > 0 ? "Available" : "Borrowed"}
-                </p>
+                <div className="h-48 bg-gradient-to-b from-[#F4F1EA] to-[#EAE5DA] flex items-center justify-center p-5 relative">
+                  <div className="absolute top-3 right-3">
+                    <StatusBadge variant={stock.variant} dot>
+                      {stock.label}
+                    </StatusBadge>
+                  </div>
+                  <img
+                    src={book.thumbnailphoto}
+                    alt={book.name}
+                    className="h-36 w-26 object-cover rounded-md book-cover-shadow bg-white group-hover:scale-105 transition-transform"
+                  />
+                </div>
+                <div className="p-5">
+                  <h3 className="font-display text-lg font-semibold text-[#14181F] truncate">
+                    {book.name}
+                  </h3>
+                  <div className="flex items-center justify-between mt-1.5 text-xs text-[#6B7280]">
+                    <span>{book.genre}</span>
+                    <span className="font-bold text-[#14181F] tabular-nums">
+                      ₹{Number(book.price || 0).toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                </div>
               </div>
-            ))
-          ) : (
-            <p className="text-gray-600 col-span-full text-center py-6">
-              You haven’t added any books yet. Click{" "}
-              <span className="font-semibold text-indigo-600">“Add Book”</span>{" "}
-              to start 📖
-            </p>
-          )}
+            );
+          })}
         </div>
-      </main>
+      )}
     </div>
   );
 };

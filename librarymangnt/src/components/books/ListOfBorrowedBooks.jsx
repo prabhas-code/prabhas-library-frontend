@@ -1,97 +1,127 @@
-import { React } from "react";
 import { useNavigate } from "react-router-dom";
+import { Calendar, ArrowRight, RotateCcw } from "lucide-react";
+import StatusBadge from "../ui/StatusBadge";
+
+const formatDate = (value) =>
+  new Date(value).toLocaleDateString("en-GB", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
 
 const ListOfBorrowedBooks = ({ item }) => {
   const navigate = useNavigate();
-  // console.log("Borrowed Item:", item);
+  const book = item?.book_id || {};
+
+  const issuedMs = new Date(item.issuedAt).getTime();
+  const returnMs = new Date(item.returnAt).getTime();
+  const nowMs = Date.now();
+  const totalMs = Math.max(1, returnMs - issuedMs);
+  const elapsedPct = Math.min(100, Math.max(0, ((nowMs - issuedMs) / totalMs) * 100));
+  const daysLeft = Math.ceil((returnMs - nowMs) / (1000 * 60 * 60 * 24));
+
+  const badgeVariant =
+    daysLeft < 0 ? "out" : daysLeft <= 3 ? "low" : "available";
+  const badgeLabel =
+    daysLeft < 0
+      ? `Overdue by ${Math.abs(daysLeft)}d`
+      : daysLeft === 0
+        ? "Due today"
+        : `${daysLeft} days left`;
 
   return (
-    <div className="shadow-[0_0_10px_white]  hover:shadow-[0_0_20px_white] transition-opacity duration-300 bg-gray-200 rounded-lg border border-gray-300">
-      <li className="flex flex-col md:flex-row gap-3 mt-4 p-4 ">
-        {/* Image + Price */}
-        <div className="flex flex-col gap-6 w-full md:w-auto">
-          <img
-            className="h-40 sm:w-32 bg-white object-cover w-full"
-            src={item.book_id.thumbnailphoto}
-            alt="img Not Available"
-          />
-          <p className="text-gray-400  font-semibold text-md">
-            Price
-            <br />
-            <span className="text-black">₹{item.book_id.price}</span>
-          </p>
+    <li className="bg-white border border-[#E7E2D9] rounded-2xl p-5 shadow-2xs hover:shadow-editorial transition-all flex flex-col sm:flex-row gap-5">
+      {/* Cover */}
+      <div className="sm:w-32 h-44 sm:h-auto bg-gradient-to-b from-[#F4F1EA] to-[#EAE5DA] rounded-xl flex items-center justify-center p-3 shrink-0">
+        <img
+          className="h-36 sm:h-38 w-26 object-cover rounded-md book-cover-shadow bg-white"
+          src={book.thumbnailphoto}
+          alt={book.name || "Book cover"}
+          loading="lazy"
+        />
+      </div>
+
+      {/* Details */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          {book.genre && (
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+              {book.genre}
+            </span>
+          )}
+          {!item.returned ? (
+            <StatusBadge variant={badgeVariant} dot>
+              {badgeLabel}
+            </StatusBadge>
+          ) : (
+            <StatusBadge variant="available">Returned</StatusBadge>
+          )}
         </div>
 
-        {/* Book Details */}
-        <div className="flex-1 flex flex-col gap-2 ml-0 md:ml-4">
-          <h1 className="text-gray-400 font-semibold text-lg">
-            Book
-            <br />
-            <span className="text-md text-black">
-              <b>{item.book_id.name}</b>
+        <h2 className="font-display text-xl font-semibold text-[#14181F] leading-snug line-clamp-1">
+          {book.name}
+        </h2>
+        <p className="text-sm text-[#6B7280] mt-0.5">
+          by {book.author?.fullname || "Unknown Author"}
+        </p>
+
+        {/* Dates */}
+        <div className="grid grid-cols-2 gap-3 mt-4 text-xs">
+          <div className="bg-[#FAF9F6] border border-[#EFEAE2] rounded-xl px-3 py-2">
+            <span className="text-[#858E9E] block mb-0.5">Issued</span>
+            <span className="font-semibold text-[#14181F] inline-flex items-center gap-1 tabular-nums">
+              <Calendar size={12} className="text-indigo-600" />
+              {formatDate(item.issuedAt)}
             </span>
-          </h1>
-
-          <h1 className="text-gray-400 font-semibold text-lg">
-            Author
-            <br />
-            <span className="text-md text-black">
-              <b>{item.book_id.author.fullname}</b>
+          </div>
+          <div className="bg-[#FAF9F6] border border-[#EFEAE2] rounded-xl px-3 py-2">
+            <span className="text-[#858E9E] block mb-0.5">Due Date</span>
+            <span
+              className={`font-semibold inline-flex items-center gap-1 tabular-nums ${
+                daysLeft < 0 ? "text-rose-600" : "text-[#14181F]"
+              }`}
+            >
+              <Calendar size={12} />
+              {formatDate(item.returnAt)}
             </span>
-          </h1>
-
-          <h1 className="text-gray-400  font-semibold text-md">
-            Genre: <span>{item.book_id.genre}</span>
-          </h1>
-
-          {/* Dates + Status */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-5 gap-2">
-            <div className="text-gray-400 font-semibold text-md">
-              Issued At
-              <br />
-              <span className="text-black">
-                {new Date(item.issuedAt).toLocaleDateString("en-GB", {
-                  month: "short",
-                  day: "2-digit",
-                  year: "numeric",
-                })}
-              </span>
-            </div>
-
-            <div className="text-gray-400 font-semibold text-md">
-              Return At
-              <br />
-              <span className="text-red-400 flex items-center">
-                {new Date(item.returnAt).toLocaleDateString("en-GB", {
-                  month: "short",
-                  day: "2-digit",
-                  year: "numeric",
-                })}
-                {!item.returned ? (
-                  <span className="text-black  text-sm font-medium bg-amber-100 px-2 py-1 rounded ml-2 border-none">
-                    Not Returned
-                  </span>
-                ) : (
-                  <span className="text-green-600 font-semibold text-sm ml-2">
-                    Returned
-                  </span>
-                )}
-              </span>
-            </div>
           </div>
         </div>
-      </li>
 
-      {/* Return Button */}
-      <div className="flex justify-center items-center m-3">
-        <button
-          onClick={() => navigate("/return", { state: { item } })}
-          className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 h-10 w-full sm:w-3/4 cursor-pointer"
-        >
-          Return Book
-        </button>
+        {/* Loan Progress Bar */}
+        {!item.returned && (
+          <div className="mt-3.5">
+            <div className="h-1.5 w-full rounded-full bg-[#EFEAE2] overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all ${
+                  daysLeft < 0
+                    ? "bg-rose-500"
+                    : daysLeft <= 3
+                      ? "bg-amber-500"
+                      : "bg-indigo-600"
+                }`}
+                style={{ width: `${elapsedPct}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Footer */}
+        <div className="mt-auto pt-4 flex items-center justify-between gap-3">
+          <p className="text-sm font-bold text-[#14181F] tabular-nums">
+            Value: ₹{Number(book.price || 0).toLocaleString("en-IN")}
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate("/return", { state: { item } })}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#14181F] hover:bg-indigo-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <RotateCcw size={13} />
+            Return Book
+            <ArrowRight size={13} />
+          </button>
+        </div>
       </div>
-    </div>
+    </li>
   );
 };
 

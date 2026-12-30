@@ -1,135 +1,176 @@
-// import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import {
+  ArrowLeft,
+  BookOpen,
+  Calendar,
+  Loader2,
+  RotateCcw,
+  User,
+} from "lucide-react";
 import { toast } from "react-toastify";
-
 import { useSelector } from "react-redux";
 import api from "../../services/api.js";
+import EmptyState from "../../components/ui/EmptyState.jsx";
+import StatusBadge from "../../components/ui/StatusBadge.jsx";
+
+const formatDate = (value) => {
+  if (!value) return "—";
+  return new Date(value).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 const Return = () => {
   const navigate = useNavigate();
   const user = useSelector((state) => state.auth.user);
-
-  // console.log("user", user);
-
   const { state } = useLocation();
+  const [submitting, setSubmitting] = useState(false);
 
   const { item } = state || {};
-  // console.log("return item", item);
+
+  if (!item || !item.book_id) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-20">
+        <EmptyState
+          icon={BookOpen}
+          title="No loan selected"
+          description="Select a book from your Borrowed list to initiate a return."
+          actionLabel="Go to Borrowed Books"
+          onAction={() => navigate("/borrowed")}
+        />
+      </div>
+    );
+  }
+
+  const book = item.book_id;
+  const dueMs = new Date(item.returnAt).getTime();
+  const lateDays =
+    Date.now() > dueMs
+      ? Math.ceil((Date.now() - dueMs) / (1000 * 60 * 60 * 24))
+      : 0;
 
   const handleReturn = async () => {
-    let apiHost = "missing or invalid";
     try {
-      apiHost = api.defaults.baseURL
-        ? api.defaults.baseURL.replace(/^https?:\/\//, "").split("/")[0]
-        : "missing";
-      console.info("[Return] Sending request", { apiHost });
-      // ✅ Corrected: Send the transaction ID in a JSON object
+      setSubmitting(true);
       const response = await api.post("/return", {
         transaction_id: item._id,
       });
-      console.info("[Return] Request succeeded", {
-        apiHost,
-        status: response.status,
-        emailNotification: response.data.emailNotification || "not reported",
-      });
-      toast.success(response.data.message);
+      toast.success(response.data.message || "Book returned successfully!");
       navigate("/returned");
     } catch (error) {
       const message =
         error.response?.data?.message || error.message || "Return request failed";
-      console.error(
-        "[Return] Request failed",
-        {
-          apiHost,
-          status: error.response?.status || "no response",
-          message,
-        },
-      );
       toast.error(message);
+    } finally {
+      setSubmitting(false);
     }
   };
+
   return (
-    <div className="min-h-screen bg-gray-200 flex flex-col md:flex-row justify-center items-start md:items-center p-4 md:p-10 gap-6 mt-14">
-      {/* 🔹 Book Card */}
-      <div
-        id="card"
-        className="bg-black rounded-2xl overflow-hidden shadow-[0_0_15px_white] hover:shadow-[0_0_30px_white]
-                 transition duration-300 w-full md:w-1/3 p-4 flex flex-col"
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 md:py-12 animate-fade-up">
+      <button
+        type="button"
+        onClick={() => navigate(-1)}
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#525B6A] hover:text-[#14181F] mb-7 cursor-pointer"
       >
-        {/* Badges */}
-        <div className="relative">
-          <span className="absolute top-2 left-2 bg-red-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
-            {item.book_id.genre}
-          </span>
-        </div>
+        <ArrowLeft size={16} />
+        Back
+      </button>
 
-        {/* Book Image */}
-        <div className="mt-10 flex justify-center">
+      <div className="bg-white border border-[#E7E2D9] rounded-[28px] overflow-hidden shadow-editorial grid grid-cols-1 md:grid-cols-12">
+        {/* Book Summary */}
+        <div className="md:col-span-5 bg-gradient-to-br from-[#F4F1EA] to-[#E6E0D4] p-8 flex flex-col items-center justify-center text-center">
           <img
-            src={
-              item.book_id.thumbnailphoto ||
-              "https://via.placeholder.com/400x250"
-            }
-            alt={item.book_id.name}
-            className="w-full max-w-xs md:max-w-sm object-contain rounded-lg"
+            src={book.thumbnailphoto}
+            alt={book.name}
+            className="w-44 aspect-[2/3] object-cover rounded-xl book-cover-shadow bg-white mb-6"
           />
-        </div>
-
-        {/* Book Info */}
-        <div className="p-2 mt-4">
-          <h2 className="text-lg md:text-xl font-bold text-white">
-            {item.book_id.name}
+          {book.genre && (
+            <StatusBadge variant="indigo" className="mb-3">
+              {book.genre}
+            </StatusBadge>
+          )}
+          <h2 className="font-display text-2xl font-semibold text-[#14181F]">
+            {book.name}
           </h2>
-
-          <p className="text-gray-400 mt-1 text-sm line-clamp-2">
-            {item.book_id.description}
+          <p className="text-sm text-[#525B6A] mt-1">
+            by {book.author?.fullname || "Unknown Author"}
           </p>
-
-          <div className="mt-3 text-gray-400 text-sm">
-            <p className="mb-1">🧑 Author: {item.book_id.author.fullname}</p>
-            <p>📅 {new Date(item.createdAt).toLocaleDateString()}</p>
-          </div>
         </div>
-      </div>
 
-      {/* 🔹 Return Form */}
-      <div className="bg-white w-full md:w-1/2 p-6 rounded-lg shadow-md h-auto">
-        <h2 className="text-xl font-semibold mb-4 text-center">
-          Return Details
-        </h2>
-
-        <div className="space-y-3 text-sm md:text-base">
-          <p>
-            <b>Name of the Returner:</b> {user.fullname}
+        {/* Return Confirmation */}
+        <div className="md:col-span-7 p-7 sm:p-10 flex flex-col">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600 mb-1.5">
+            Return Confirmation
           </p>
-          <p>
-            <b>Book:</b> {item.book_id.name}
-          </p>
-          <p>
-            <b>Author:</b> {item.book_id.author?.fullname || "Unknown"}
-          </p>
-          <p>
-            <b>Description : </b>
-            {item.book_id.description}
+          <h1 className="font-display text-3xl font-semibold text-[#14181F] mb-2">
+            Ready to return this book?
+          </h1>
+          <p className="text-sm text-[#6B7280] mb-6 leading-relaxed">
+            {book.description || "Confirming will check this book back into the LibraVerse catalog."}
           </p>
 
-          <p>
-            <b>Issued On:</b> {new Date().toLocaleDateString()}
-          </p>
-
-          <p>
-            <b>Return At:</b>{" "}
-            {new Date(
-              Date.now() + 15 * 24 * 60 * 60 * 1000,
-            ).toLocaleDateString()}
-            (<span className="text-red-600">After 15 days</span>)
-          </p>
+          <div className="bg-[#FAF9F6] border border-[#EFEAE2] rounded-2xl divide-y divide-[#EFEAE2] text-sm mb-6">
+            <div className="flex items-center justify-between px-4 py-3">
+              <span className="text-[#6B7280] inline-flex items-center gap-2">
+                <User size={15} /> Returner
+              </span>
+              <span className="font-semibold text-[#14181F]">{user?.fullname}</span>
+            </div>
+            <div className="flex items-center justify-between px-4 py-3">
+              <span className="text-[#6B7280] inline-flex items-center gap-2">
+                <Calendar size={15} /> Issued On
+              </span>
+              <span className="font-semibold text-[#14181F] tabular-nums">
+                {formatDate(item.issuedAt || item.createdAt)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between px-4 py-3">
+              <span className="text-[#6B7280] inline-flex items-center gap-2">
+                <Calendar size={15} /> Due Date
+              </span>
+              <span
+                className={`font-semibold tabular-nums ${
+                  lateDays > 0 ? "text-rose-600" : "text-[#14181F]"
+                }`}
+              >
+                {formatDate(item.returnAt)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between px-4 py-3">
+              <span className="text-[#6B7280]">Status</span>
+              {lateDays > 0 ? (
+                <StatusBadge variant="out" dot>
+                  Overdue by {lateDays} day{lateDays > 1 ? "s" : ""}
+                </StatusBadge>
+              ) : (
+                <StatusBadge variant="available" dot>
+                  On time
+                </StatusBadge>
+              )}
+            </div>
+          </div>
 
           <button
+            type="button"
             onClick={handleReturn}
-            className="bg-yellow-500 hover:bg-yellow-600 font-bold cursor-pointer text-white px-4 py-2 rounded-lg w-full mt-4"
+            disabled={submitting}
+            className="mt-auto w-full inline-flex items-center justify-center gap-2 bg-[#14181F] hover:bg-indigo-700 text-white font-semibold py-3.5 rounded-full shadow-md transition-all disabled:opacity-60 cursor-pointer"
           >
-            Confirm Return
+            {submitting ? (
+              <>
+                <Loader2 size={18} className="animate-spin" />
+                Processing return…
+              </>
+            ) : (
+              <>
+                <RotateCcw size={18} />
+                Confirm Return
+              </>
+            )}
           </button>
         </div>
       </div>

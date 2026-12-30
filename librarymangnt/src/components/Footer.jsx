@@ -1,78 +1,137 @@
-import React from "react";
-import {
-  Facebook,
-  Twitter,
-  Linkedin,
-  Instagram,
-  Mail,
-  BookOpen,
-} from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { Mail, MapPin, Sparkles, ArrowUpRight } from "lucide-react";
+import BrandLogo from "./ui/BrandLogo";
 
 const Footer = () => {
-  // const navigate = useNavigate();
   const location = useLocation();
-
-  // ❌ Hide footer on Profile Page (mobile + desktop)
-  const hideFooter = location.pathname === "/profile";
-
-  if (hideFooter) return null;
+  if (location.pathname === "/profile" || location.pathname === "/chatbot") {
+    return null;
+  }
 
   return (
-    <footer
-      className="bg-[#111827] text-gray-300 py-10 mt-16 border-t border-gray-700 
-        px-4 sm:px-6 md:px-10"
-    >
-      {/* 🔹 Grid Section */}
-      <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10">
-        {/* 🔹 Brand Section */}
-        <div>
-          <div className="flex items-center gap-2 mb-3">
-            <BookOpen className="text-indigo-500" size={28} />
-            <h1 className="text-2xl font-bold text-white">LibraVerse</h1>
+    <footer className="bg-[#0F131A] text-slate-300 mt-20 border-t border-white/10">
+      <div className="max-w-7xl mx-auto px-6 py-14">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+          {/* Brand */}
+          <div className="space-y-4">
+            <BrandLogo variant="light" size="md" showTagline />
+            <p className="text-sm text-slate-400 leading-relaxed max-w-xs">
+              Explore curated titles, borrow effortlessly, and discover your
+              next favorite read with an intelligent AI Librarian by your side.
+            </p>
           </div>
-          <p className="text-gray-400 text-sm leading-relaxed">
-            Explore. Borrow. Learn. Your online library to access thousands of
-            books anytime, anywhere.
-          </p>
+
+          {/* Explore */}
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-4">
+              Explore
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <Link
+                  to="/"
+                  className="text-slate-300 hover:text-white transition-colors"
+                >
+                  Browse Collection
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/about"
+                  className="text-slate-300 hover:text-white transition-colors"
+                >
+                  About LibraVerse
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/dashboard"
+                  className="text-slate-300 hover:text-white transition-colors"
+                >
+                  Reader Dashboard
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/chatbot"
+                  className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 transition-colors"
+                >
+                  <Sparkles size={13} />
+                  AI Librarian
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Readers */}
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-4">
+              For Authors & Readers
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <Link
+                  to="/register"
+                  className="inline-flex items-center gap-1 text-slate-300 hover:text-white transition-colors"
+                >
+                  Publish as an Author
+                  <ArrowUpRight size={13} className="text-slate-500" />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/borrowed"
+                  className="text-slate-300 hover:text-white transition-colors"
+                >
+                  Borrowed Books
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/mypurchases"
+                  className="text-slate-300 hover:text-white transition-colors"
+                >
+                  My Purchases
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/contact"
+                  className="text-slate-300 hover:text-white transition-colors"
+                >
+                  Contact Support
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Contact */}
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-4">
+              Connect
+            </h3>
+            <ul className="space-y-3 text-sm text-slate-400">
+              <li className="flex items-start gap-2.5">
+                <MapPin size={16} className="text-indigo-400 shrink-0 mt-0.5" />
+                <span>Hyderabad, Telangana, India</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Mail size={16} className="text-indigo-400 shrink-0 mt-0.5" />
+                <a
+                  href="mailto:support@libraverse.com"
+                  className="hover:text-white transition-colors"
+                >
+                  support@libraverse.com
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        {/* 🔹 Support Section */}
-        <div>
-          <h2 className="text-lg font-semibold text-white mb-3">Support</h2>
-          <ul className="space-y-2 text-gray-400 text-sm">
-            <li className="hover:text-indigo-400 cursor-pointer">
-              Help Center
-            </li>
-            <li className="hover:text-indigo-400 cursor-pointer">
-              Privacy Policy
-            </li>
-            <li className="hover:text-indigo-400 cursor-pointer">
-              Terms & Conditions
-            </li>
-            <li className="hover:text-indigo-400 cursor-pointer">
-              Report a Problem
-            </li>
-          </ul>
+        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <p>© {new Date().getFullYear()} LibraVerse. All rights reserved.</p>
+          <p>Crafted for curious minds & lifelong readers.</p>
         </div>
-
-        {/* 🔹 Socials */}
-        <div>
-          <h2 className="text-lg font-semibold text-white mb-3">
-            Connect With Us
-          </h2>
-
-          <p className="text-gray-400 text-sm">
-            📍 Hyderabad, India
-            <br />
-            ✉️ support@libraverse.com
-          </p>
-        </div>
-      </div>
-
-      {/* 🔹 Bottom Strip */}
-      <div className="text-center text-gray-500 text-sm mt-10 border-t border-gray-700 pt-4">
-        © {new Date().getFullYear()} LibraVerse. All rights reserved.
       </div>
     </footer>
   );
